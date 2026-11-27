@@ -1,8 +1,10 @@
 // ← les requêtes Axios
-import { rejected,resolve, selectedCard,paramss } from "./ui.js";
+import { rejected } from "./ui.js";
+import { GEMINI_API_KEY } from "./config.js"
+let Url = 'https://flowboard-api-virid.vercel.app/cards/'
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent`;
 export async function apiData(params) {
-  let url = 'https://flowboard-api-virid.vercel.app/cards/?'
-  return await axios.get(url, {
+  return await axios.get(Url, {
     headers: {
       'X-Workspace': 'public'
     },
@@ -21,7 +23,7 @@ export async function mombers() {
   });
 }
 export async function cardGet(id) {
-  return await axios.get('https://flowboard-api-virid.vercel.app/cards/' + id, {
+  return await axios.get(Url+ id, {
     headers: {
       'X-Workspace': 'public'
     },
@@ -31,7 +33,7 @@ export async function cardGet(id) {
 export async function cartChange(id, data) {
   const options = {
     method: 'PUT',
-    url: `https://flowboard-api-virid.vercel.app/cards/${id}`,
+    url: Url+id,
     headers: {
       'X-Workspace': 'public',
     },
@@ -50,7 +52,7 @@ export async function cartChange(id, data) {
 export async function cardStatusChange(id, status) {
     try {
         const response = await axios.patch(
-            `https://flowboard-api-virid.vercel.app/cards/${id}?password=1234`,
+            Url+`${id}?password=1234`,
             { status },
             {
                 headers: {
@@ -66,7 +68,7 @@ export async function cardStatusChange(id, status) {
 export async function cardSupression(id) {
    const options = {
     method: 'DELETE',
-    url: `https://flowboard-api-virid.vercel.app/cards/${id}`,
+    url: Url+id,
     headers: {
       'X-Workspace': 'public',
     },
@@ -81,3 +83,45 @@ export async function cardSupression(id) {
     rejected(error)
   }
 }
+
+
+export async function generateAICards(description, count) {
+ const response = await axios.post(
+  GEMINI_URL,
+  {
+    contents: [{
+      parts: [{
+        text: `Generate exactly ${count} Kanban cards for this project: ${description}.
+Return ONLY a JSON array. Each card must have: title, description, priority (low, medium, or high),status (todo, in-progress, or done)`
+      }]
+    }],
+    generationConfig: { responseMimeType: "application/json" }
+  },
+  { headers: { "x-goog-api-key": GEMINI_API_KEY } }
+);
+  const cards = JSON.parse(response.data.candidates[0].content.parts[0].text);
+console.log(cards);
+
+  // get the members (once, before the loop)
+  const members = (await mombers()).data
+
+  for (const card of cards) {
+    const member = members[0]
+    await axios.post(
+      Url,
+      {
+        title: card.title,
+        description: card.description,
+        priority: card.priority,
+        status: card.status,
+        assignee: member.name
+      },
+      {
+        params: { password: "1234" },
+        headers: { "X-Workspace": "public" }
+      }
+    );
+  }
+}
+
+
