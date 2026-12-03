@@ -22,9 +22,10 @@ export function affichage(cart) {
     card3.innerHTML = ""
     // console.log(cart);
     cart.forEach(element => {
-        if (element.status == "todo") {
-            conTodo++
-            card1.innerHTML += ` <div class="cart ">
+        let options = ["todo", "in-progress", "done"].map(status =>
+            `<option value="${status}" ${status === element.status ? "selected" : ""}>${status}</option>`
+        ).join("")
+        let carrt= ` <div class="cart ">
             <h2 class="titre fw-semibold fs-4">${element.title}</h2>
             <span class="label fw-semibold">Description *</span>
             <div class="box-description">
@@ -33,10 +34,7 @@ export function affichage(cart) {
             <div class="changeplace">
              <span class="priority btn-subtle theme-primary">${element.priority}</span>
              <select class="form-control validationCustom04" data-id="${element.id}">
-              <option disabled value="">Choose…</option>
-              <option value="${element.status}"selected >${element.status}</option>
-              <option value="in-progress">in-progress</option>
-              <option value="done">done</option>
+              ${options}
               </select>
             </div>
             <span class="label fw-semibold">Personne assignée *</span>
@@ -51,63 +49,15 @@ export function affichage(cart) {
             </div>
             </div>
             `
+        if (element.status == "todo") {
+            conTodo++
+            card1.innerHTML +=carrt
         } else if (element.status == "in-progress") {
             conProgress++
-            card2.innerHTML += ` <div class="cart ">
-            <h2 class="titre fw-semibold fs-4">${element.title}</h2>
-            <span class="label fw-semibold">Description *</span>
-            <div class="box-description">
-            <p class="description">${element.description}</p>
-            </div>
-            <div class="changeplace">
-             <span class="priority btn-subtle theme-primary">${element.priority}</span>
-             <select class="form-control validationCustom04"  data-id="${element.id}" >
-              <option disabled value="">Choose…</option>
-              <option value="todo">todo</option>
-              <option value="${element.status}" selected>${element.status}</option>
-              <option value="done">done</option>
-             </select>
-            </div>      
-            <span class="label fw-semibold">Personne assignée *</span>
-            <div class="asiiig">
-            <div class="person-box">
-            <span class="assignee fw-normal">${element.assignee}</span>
-            </div>
-            <button class="modifier btn-outline theme-primary" data-id=${element.id}>Modifier</button>
-            </div>
-            <div class="suprim-box">
-              <button class="supresion btn-outline theme-danger" data-id=${element.id} >Suppresion</button>
-            </div>
-            </div>
-            `
+            card2.innerHTML += carrt
         } else if (element.status == "done") {
             conDone++
-            card3.innerHTML += ` <div class="cart ">
-            <h2 class="titre fw-semibold fs-4">${element.title}</h2>
-            <span class="label fw-semibold">Description *</span>
-            <div class="box-description">
-            <p class="description">${element.description}</p>
-            </div>
-            <div class="changeplace">
-             <span class="priority btn-subtle theme-primary">${element.priority}</span>
-             <select class="form-control validationCustom04" data-id="${element.id}" >
-              <option disabled value="">Choose…</option>
-              <option value="todo">todo</option>
-              <option value="in-progress" >in-progress</option>
-              <option value="${element.status}" selected>${element.status}</option>
-             </select>
-            </div>  
-             <span class="label fw-semibold">Personne assignée *</span>
-            <div class="asiiig">
-            <div class="person-box">
-            <span class="assignee fw-normal">${element.assignee}</span>
-            </div>
-            <button class="modifier btn-outline theme-primary" data-id=${element.id} >Modifier</button>
-            </div>
-            <div class="suprim-box">
-              <button class="supresion btn-outline theme-danger" data-id=${element.id} >Suppresion</button>
-            </div>
-            </div>`
+            card3.innerHTML += carrt
         }
     });
     document.querySelector(".conterto").textContent = conTodo
