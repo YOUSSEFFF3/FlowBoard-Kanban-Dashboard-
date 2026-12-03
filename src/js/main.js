@@ -11,12 +11,14 @@ import * as ui from "./ui.js"
 // ££££££££££££££££££££££££££££££ *function callbaks* $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
 
 export let apiData = await api.apiData(ui.paramss)
-
+Swal.fire({ title: "Geeting cards...", allowOutsideClick: false, didOpen: () => Swal.showLoading() })
 // console.log(apiData.data, donne);
 try {
     ui.resolve(apiData.data)
+    Swal.close()
 } catch (error) {
     ui.rejected(error)
+    Swal.fire("Error", "Could not gaite cards. Please try again.", "error")
 }
 ui.setDonne(apiData.data);
 let momberApi = await api.mombers()
@@ -26,6 +28,7 @@ try {
 } catch (error) {
     ui.rejected(error)
 }
+
 // $$$$$$$$$$$$$$$$ *fAPI call mombers* $$$$$$$$$$$$$$$$$
 let ai_form = document.querySelector(".ai-form")
 ai_form.addEventListener("submit", async (e) => {

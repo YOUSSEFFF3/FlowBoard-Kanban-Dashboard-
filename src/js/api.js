@@ -84,7 +84,6 @@ export async function cardSupression(id) {
   }
 }
 
-
 export async function generateAICards(description, count) {
  const response = await axios.post(
   GEMINI_URL,
@@ -100,9 +99,8 @@ Return ONLY a JSON array. Each card must have: title, description, priority (low
   { headers: { "x-goog-api-key": GEMINI_API_KEY } }
 );
   const cards = JSON.parse(response.data.candidates[0].content.parts[0].text);
-console.log(cards);
+console.log(response);
 
-  // get the members (once, before the loop)
   const members = (await mombers()).data
 
   for (const card of cards) {
